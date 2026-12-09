@@ -1,0 +1,6 @@
+{
+  "name": "КОНТУР — Архитектурные модульные резиденции",
+  "description": "Автономные модульные дома из CLT-бруса и панорамного стекла для круглогодичной жизни среди природы.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
