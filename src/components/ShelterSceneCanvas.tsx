@@ -8,6 +8,7 @@ import {
 } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { SHELTER_CHAPTERS, type EnvironmentMood } from '../data/shelterData';
 import { createProceduralTextures } from '../three/proceduralTextures';
 import { createEnvironmentSystem } from '../three/environmentProps';
