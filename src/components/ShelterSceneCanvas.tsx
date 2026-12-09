@@ -869,8 +869,8 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
                   stepNames.length - 1,
                   Math.floor((pIdx / epoch.parts.length) * stepNames.length)
                 );
-                if (stepIdx !== lastAnnouncedStepRef.current[activeIdx]) {
-                  lastAnnouncedStepRef.current[activeIdx] = stepIdx;
+                if (stepIdx !== lastAnnouncedStepRef[activeIdx]) {
+                  lastAnnouncedStepRef[activeIdx] = stepIdx;
                   onNamedPartSnapRef.current?.(stepNames[stepIdx], stepIdx + 1, stepNames.length);
                 }
               }
