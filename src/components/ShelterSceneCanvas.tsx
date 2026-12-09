@@ -497,7 +497,6 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
           clipboard.position.set(0.02, -0.34, 0.09);
           clipboard.rotation.x = -0.55;
           armLPivot.add(clipboard);
-          armLPivot.rotation.x = -0.42;
         } else {
           root.add(satchel, satchelStrap);
         }
@@ -516,9 +515,6 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
         }
 
         root.add(legLPivot, legRPivot, torso, belt, armLPivot, armRPivot, headPivot);
-        if (role === 'surveyor') {
-          armLPivot.rotation.x = -0.42;
-        }
         root.traverse((c) => {
           if ((c as THREE.Mesh).isMesh) {
             c.castShadow = true;
@@ -795,6 +791,9 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
         const localT = scaled - activeIdx;
         const chapterChanged = activeIdx !== lastActiveIdx;
         lastActiveIdx = activeIdx;
+        if (chapterChanged) {
+          lastAnnouncedStepRef[activeIdx] = -1;
+        }
 
         let targetAssembly = 0;
         if (isLineup) {
