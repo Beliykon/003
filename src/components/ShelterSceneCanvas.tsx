@@ -43,6 +43,8 @@ interface ShelterSceneCanvasProps {
   annotationSlotRefs: MutableRefObject<(HTMLDivElement | null)[]>;
   /** Fires when a part locks into assembled position */
   onPartSnap?: (category: SnapMaterialCategory) => void;
+  /** Fires with the human-readable name of the part that just locked into place */
+  onNamedPartSnap?: (partName: string, stepIndex: number, stepTotal: number) => void;
   /** Fires on active mood/time tick for procedural audio bed */
   onAudioMoodTick?: (mood: EnvironmentMood, elapsed: number) => void;
 }
@@ -78,6 +80,7 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
       orbitalSpin,
       annotationSlotRefs,
       onPartSnap,
+      onNamedPartSnap,
       onAudioMoodTick,
     },
     ref
@@ -89,6 +92,7 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
     const lineupRef = useRef(scaleLineupMode);
     const inspectIdRef = useRef(inspectedAnnotationId);
     const onPartSnapRef = useRef(onPartSnap);
+    const onNamedPartSnapRef = useRef(onNamedPartSnap);
     const onAudioMoodRef = useRef(onAudioMoodTick);
 
     const shelterCollectionRef = useRef<ShelterCollection | null>(null);
@@ -102,6 +106,7 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
     lineupRef.current = scaleLineupMode;
     inspectIdRef.current = inspectedAnnotationId;
     onPartSnapRef.current = onPartSnap;
+    onNamedPartSnapRef.current = onNamedPartSnap;
     onAudioMoodRef.current = onAudioMoodTick;
 
     useImperativeHandle(
@@ -409,6 +414,15 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
       const hatBrimGeo = trackHGeo(new THREE.CylinderGeometry(0.135, 0.135, 0.016, 14));
       const staffGeo = trackHGeo(new THREE.CylinderGeometry(0.014, 0.016, 1.56, 8));
 
+      // Character-rich accessories: satchel, rolled scarf, surveyor clipboard
+      const satchelGeo = trackHGeo(new RoundedBoxGeometry(0.13, 0.16, 0.06, 2, 0.024));
+      const scarfGeo = trackHGeo(new THREE.TorusGeometry(0.092, 0.026, 8, 16));
+      scarfGeo.rotateX(Math.PI * 0.5);
+      const clipboardGeo = trackHGeo(new RoundedBoxGeometry(0.17, 0.12, 0.012, 1, 0.008));
+      const strapGeo = trackHGeo(new THREE.TorusGeometry(0.128, 0.008, 6, 18));
+      strapGeo.rotateX(Math.PI * 0.5);
+      strapGeo.rotateZ(0.22);
+
       interface ArticulatedHuman {
         root: THREE.Group;
         legLPivot: THREE.Group;
@@ -421,6 +435,18 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
       const createSculptedHuman = (role: 'surveyor' | 'visitor'): ArticulatedHuman => {
         const root = new THREE.Group();
         const coatMat = role === 'surveyor' ? surveyorCoatMat : visitorCoatMat;
+      const scarfMat = role === 'surveyor' ? visitorCoatMat : surveyorCoatMat;
+
+      // Warm knit scarf around the neck for both figures
+      const scarf = new THREE.Mesh(scarfGeo, scarfMat);
+      scarf.position.y = 1.19;
+
+      // Cross-body leather satchel on the visitor, drafting clipboard on surveyor
+      const satchel = new THREE.Mesh(satchelGeo, bootMat);
+      satchel.position.set(-0.125, 0.72, -0.045);
+      const satchelStrap = new THREE.Mesh(strapGeo, bootMat);
+      satchelStrap.position.y = 0.88;
+      satchelStrap.rotation.z = 0.28;
 
         if (role === 'surveyor') {
           const baseDisc = new THREE.Mesh(humanBaseGeo, humanCollarMat);
@@ -465,7 +491,16 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
           staff.position.set(0.02, -0.16, 0.1);
           staff.rotation.x = 0.14;
           armRPivot.add(staff);
+
+          const clipboard = new THREE.Mesh(clipboardGeo, humanCollarMat);
+          clipboard.position.set(0.02, -0.34, 0.09);
+          clipboard.rotation.x = -0.55;
+          armLPivot.add(clipboard);
+          armLPivot.rotation.x = -0.42;
+        } else {
+          root.add(satchel, satchelStrap);
         }
+        root.add(scarf);
 
         const headPivot = new THREE.Group();
         headPivot.position.set(0, 1.24, 0);
@@ -480,6 +515,9 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
         }
 
         root.add(legLPivot, legRPivot, torso, belt, armLPivot, armRPivot, headPivot);
+        if (role === 'surveyor') {
+          armLPivot.rotation.x = -0.42;
+        }
         root.traverse((c) => {
           if ((c as THREE.Mesh).isMesh) {
             c.castShadow = true;
@@ -669,6 +707,7 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
       const prevPartProgress: number[][] = shelterCollection.epochs.map((ep) =>
         ep.parts.map(() => 0)
       );
+      const lastAnnouncedStepRef: number[] = shelterCollection.epochs.map(() => -1);
       shelterCollection.epochs.forEach((epoch) => {
         epoch.group.visible = true;
         scene.add(epoch.group);
@@ -760,8 +799,8 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
         if (isLineup) {
           targetAssembly = 1;
         } else if (!scatterRef.current) {
-          if (localT < 0.78) {
-            targetAssembly = smoothstep(0.08, 0.78, localT);
+          if (localT < 0.82) {
+            targetAssembly = smoothstep(0.06, 0.82, localT);
           } else if (localT < 0.90) {
             targetAssembly = 1;
           } else {
@@ -772,6 +811,7 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
         smoothedAssembly = THREE.MathUtils.damp(smoothedAssembly, targetAssembly, 5.2, delta);
 
         let guideSegCount = 0;
+        const chapter = SHELTER_CHAPTERS[activeIdx];
 
         shelterCollection.epochs.forEach((epoch, idx) => {
           const isCurrent = isLineup || idx === activeIdx;
@@ -805,7 +845,7 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
           epoch.group.scale.setScalar(eraEntry);
 
           epoch.parts.forEach((part, pIdx) => {
-            const stageWindow = 0.34;
+            const stageWindow = 0.44;
             const startT = Math.min(0.66, part.delay * 0.88);
             const partT = clamp((smoothedAssembly - startT) / stageWindow, 0, 1);
 
@@ -821,6 +861,18 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
                 cat
               );
               onPartSnapRef.current?.(cat);
+              const stepNames = chapter.assemblySteps;
+              if (stepNames.length > 0) {
+                // Map part order (by delay) to the era's named assembly steps
+                const stepIdx = Math.min(
+                  stepNames.length - 1,
+                  Math.floor((pIdx / epoch.parts.length) * stepNames.length)
+                );
+                if (stepIdx !== lastAnnouncedStepRef.current[activeIdx]) {
+                  lastAnnouncedStepRef.current[activeIdx] = stepIdx;
+                  onNamedPartSnapRef.current?.(stepNames[stepIdx], stepIdx + 1, stepNames.length);
+                }
+              }
             }
             prevPartProgress[idx][pIdx] = partT;
 
@@ -938,9 +990,9 @@ export const ShelterSceneCanvas = forwardRef<ShelterSceneHandle, ShelterSceneCan
           scanMat.opacity = Math.sin(scanT * Math.PI) * 0.65;
         }
 
-        const chapter = SHELTER_CHAPTERS[activeIdx];
+        const envMood = chapter.envMood;
         envSystem.update(
-          chapter.envMood,
+          envMood,
           chapter.weatherMode,
           !isLineup && chapter.waterVisible,
           chapter.terrainHex,

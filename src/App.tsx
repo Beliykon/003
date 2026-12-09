@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, Camera, X } from 'lucide-react';
+import { ArrowDown, Camera, Hammer, Quote, X } from 'lucide-react';
 import { SHELTER_CHAPTERS, type EnvironmentMood } from './data/shelterData';
 import {
   ShelterSceneCanvas,
@@ -35,6 +35,12 @@ export default function App() {
   const [cinemaMode, setCinemaMode] = useState(false);
   const [orbitalFinish, setOrbitalFinish] = useState<OrbitalFinish>('titanium');
   const [orbitalSpin, setOrbitalSpin] = useState(true);
+  const [namedPart, setNamedPart] = useState<{
+    name: string;
+    step: number;
+    total: number;
+    key: number;
+  } | null>(null);
 
   useEffect(() => {
     const engine = new ProceduralAudioEngine();
@@ -200,6 +206,20 @@ export default function App() {
     audioRef.current?.playPartSnap(cat);
   }, []);
 
+  const handleNamedPartSnap = useCallback(
+    (name: string, step: number, total: number) => {
+      setNamedPart((prev) => ({ name, step, total, key: (prev?.key ?? 0) + 1 }));
+    },
+    []
+  );
+
+  // Auto-hide the assembly-step card a few seconds after the last snap
+  useEffect(() => {
+    if (!namedPart) return;
+    const t = window.setTimeout(() => setNamedPart(null), 4200);
+    return () => window.clearTimeout(t);
+  }, [namedPart]);
+
   const handleAudioMoodTick = useCallback((mood: EnvironmentMood, elapsed: number) => {
     audioRef.current?.setMood(mood, elapsed);
   }, []);
@@ -225,6 +245,7 @@ export default function App() {
         orbitalSpin={orbitalSpin}
         annotationSlotRefs={annotationSlotRefs}
         onPartSnap={handlePartSnap}
+        onNamedPartSnap={handleNamedPartSnap}
         onAudioMoodTick={handleAudioMoodTick}
       />
 
@@ -257,6 +278,29 @@ export default function App() {
           aria-hidden="true"
           className="fixed inset-y-0 left-0 w-full md:w-[54%] lg:w-[46%] z-10 pointer-events-none bg-gradient-to-r from-[#090B0E]/92 via-[#090B0E]/68 to-transparent"
         />
+      )}
+
+      {/* Live assembly-step card: names each part as it locks into the model */}
+      {!cinemaMode && !scaleLineupMode && namedPart && (
+        <div
+          key={namedPart.key}
+          className="fixed bottom-24 left-4 sm:left-8 z-30 pointer-events-none animate-[partsnap_0.45s_cubic-bezier(0.22,1,0.36,1)]"
+        >
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#D4A359] text-[#0B0D0E] font-mono text-[10px] font-bold tracking-wider uppercase">
+              <Hammer className="w-3 h-3" aria-hidden="true" />
+              Деталь {namedPart.step} / {namedPart.total}
+            </span>
+          </div>
+          <div className="bg-[#0E1115]/92 border border-[#D4A359]/40 rounded-lg px-4 py-2.5 shadow-xl">
+            <p className="font-display font-semibold text-base text-[#F4F1EA] leading-tight">
+              {namedPart.name}
+            </p>
+            <p className="text-[11px] text-[#F4F1EA]/65 mt-0.5">
+              {activeChapter.title} · {activeChapter.yearLabel}
+            </p>
+          </div>
+        </div>
       )}
 
       {/* Panoramic Scale Evolution Lineup Banner */}
@@ -403,6 +447,24 @@ export default function App() {
                 <p className="text-xs sm:text-sm text-[#F4F1EA]/70 leading-[1.55] pt-4 border-t border-white/15 mb-6">
                   {chapter.engineeringNote}
                 </p>
+
+                <div
+                  className={`mb-6 pl-4 border-l-2 transition-colors duration-500 ${
+                    isActive ? 'opacity-100' : 'opacity-40'
+                  }`}
+                  style={{ borderColor: chapter.accentHex }}
+                >
+                  <p className="text-[13px] sm:text-sm text-[#F4F1EA]/90 leading-[1.6] italic">
+                    <Quote className="inline w-3.5 h-3.5 mr-1 -mt-0.5 opacity-60" aria-hidden="true" />
+                    {chapter.eraVoice.text}
+                  </p>
+                  <p
+                    className="mt-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider"
+                    style={{ color: chapter.accentHex }}
+                  >
+                    {chapter.eraVoice.source}
+                  </p>
+                </div>
 
                 <dl className="grid grid-cols-3 gap-4 pt-4 border-t border-white/15">
                   {chapter.stats.map((stat) => (

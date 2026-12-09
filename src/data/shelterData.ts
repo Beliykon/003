@@ -38,6 +38,10 @@ export interface ShelterChapter {
   waterVisible: boolean;
   /** Height scale of the 1.75m scale figures beside the model (0 hides them in orbit) */
   humanScaleHeight: number;
+  /** Human-readable names of the major parts, in assembly order */
+  assemblySteps: string[];
+  /** First-person documentary quote giving each era a living human story */
+  eraVoice: { text: string; source: string };
   annotations: ShelterAnnotation[];
   cameraPos: [number, number, number];
   cameraTarget: [number, number, number];
@@ -71,6 +75,17 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'snow',
     waterVisible: false,
     humanScaleHeight: 0.78,
+    assemblySteps: [
+      'Кольцо каменного очага',
+      'Дуги из бивня мамонта',
+      'Поперечные жерди',
+      'Натяжка шкур',
+      'Костровая яма',
+    ],
+    eraVoice: {
+      text: 'Огонь был первым членом семьи: вокруг него делили еду, лечили шкуры и рассказывали истории, пока за спиной горела ледяная степь.',
+      source: 'Голос эпохи · Верхний палеолит',
+    },
     annotations: [
       {
         id: 'hearth-core',
@@ -115,6 +130,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'rain',
     waterVisible: true,
     humanScaleHeight: 0.65,
+    assemblySteps: [
+      'Дубовый каркас',
+      'Кирпичи-сырцы',
+      'Глинобитная печь',
+      'Стропила',
+      'Терракотовая черепица',
+      'Гончарный дымоход',
+    ],
+    eraVoice: {
+      text: 'Впервые дом стал длиннее одной жизни: внук мел зерно под той же крышей, которую дед поднимал на рассвете сорок урожаев назад.',
+      source: 'Голос эпохи · Неолит',
+    },
     annotations: [
       {
         id: 'neo-roof',
@@ -159,6 +186,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'dust',
     waterVisible: true,
     humanScaleHeight: 0.48,
+    assemblySteps: [
+      'Стилобат — 3 ступени',
+      'Барабаны колонн',
+      'Каннелюры',
+      'Антаблемент',
+      'Фронтон с рельефами',
+      'Мраморная кровля',
+    ],
+    eraVoice: {
+      text: 'Здесь впервые измерили красоту: колонна не просто стоит — она дышит, чуть расширяясь в середине, как живое дерево.',
+      source: 'Голос эпохи · Классическая Эллада',
+    },
     annotations: [
       {
         id: 'doric-col',
@@ -203,6 +242,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'dust',
     waterVisible: true,
     humanScaleHeight: 0.36,
+    assemblySteps: [
+      'Каменный фундамент',
+      'Столб синбасира',
+      'Ярусные обвязки',
+      'Кронштейны доугун',
+      'Загнутые кровли',
+      'Медный шпиль',
+    ],
+    eraVoice: {
+      text: 'Земля здесь дрожит по сто раз в год, и потому дом построен как корабль: он качается на волнах толчков и не ломается.',
+      source: 'Голос эпохи · Восточная Азия',
+    },
     annotations: [
       {
         id: 'dougong-eaves',
@@ -247,6 +298,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'embers',
     waterVisible: true,
     humanScaleHeight: 0.56,
+    assemblySteps: [
+      'Каменный цоколь',
+      'Гнутые шпангоуты',
+      'Продольные борта',
+      'Килевая кровля',
+      'Резные коньки',
+      'Очаг в центре зала',
+    ],
+    eraVoice: {
+      text: 'Тот же топор, что стелил доски драккара, гнул стропила над семейным очагом: море и дом были сделаны из одного дерева.',
+      source: 'Голос эпохи · Скандинавия',
+    },
     annotations: [
       {
         id: 'keel-ribs',
@@ -291,6 +354,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'embers',
     waterVisible: false,
     humanScaleHeight: 0.28,
+    assemblySteps: [
+      'Контрфорсы',
+      'Нервюрные своды',
+      'Аркбутаны',
+      'Стрельчатые окна',
+      'Витражная роза',
+      'Каменный шпиль',
+    ],
+    eraVoice: {
+      text: 'Камень здесь превращён в свет: чем выше растёт собор, тем тоньше становятся стены, пока небо не входит внутрь целыми окнами.',
+      source: 'Голос эпохи · Средневековье',
+    },
     annotations: [
       {
         id: 'buttress',
@@ -335,6 +410,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'rain',
     waterVisible: true,
     humanScaleHeight: 0.42,
+    assemblySteps: [
+      'Чугунные опорные тумбы',
+      'Параболические фермы',
+      'Продольные связии',
+      'Стеклянные полуарки',
+      'Световой фонарь',
+      'Входное остекление',
+    ],
+    eraVoice: {
+      text: 'Впервые здание собрали, как машину: детали отливали на заводе, а на стройке их лишь скручивали болтами — и вокзал вырастал за недели, а не годы.',
+      source: 'Голос эпохи · Индустриальная революция',
+    },
     annotations: [
       {
         id: 'iron-truss',
@@ -379,6 +466,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'dust',
     waterVisible: true,
     humanScaleHeight: 0.54,
+    assemblySteps: [
+      'Пилоти — 5 опор',
+      'Нижняя плита',
+      'Жилой объём',
+      'Ленточное остекление',
+      'Консольная плита',
+      'Сад-солярий и пергола',
+    ],
+    eraVoice: {
+      text: 'Дом больше не стоит на земле — он парит над ней на тонких опорах, а вместо стен на фасаде лента стекла: природа входит внутрь просто через окно.',
+      source: 'Голос эпохи · Модернизм',
+    },
     annotations: [
       {
         id: 'cantilever-slab',
@@ -423,6 +522,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'rain',
     waterVisible: false,
     humanScaleHeight: 0.22,
+    assemblySteps: [
+      'Свайный фундамент',
+      'Железобетонное ядро',
+      'Стальной диагрид',
+      'Фасадные ламели',
+      'Зелёная терраса',
+      'Ветрогенератор',
+    ],
+    eraVoice: {
+      text: 'Здание высотой в сто пятьдесят метров живёт своей жизнью: дышит фасадом, вырабатывает энергию крышей и раскачивается на ветру ровно настолько, чтобы не упасть.',
+      source: 'Голос эпохи · Мегаполис',
+    },
     annotations: [
       {
         id: 'tower-core',
@@ -467,6 +578,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'dust',
     waterVisible: false,
     humanScaleHeight: 0.52,
+    assemblySteps: [
+      'Печатный вал из реголита',
+      'Титановые рёбра',
+      'Герметичный купол',
+      'Гидропонное ядро',
+      'Шлюз с марсоходом',
+      'Криобаки',
+    ],
+    eraVoice: {
+      text: 'На Марсе архитектура снова стала укрытием: снаружи минус шестьдесят три градуса, а внутри цветёт зелёный сад, и слышно, как журчит вода.',
+      source: 'Голос эпохи · Кратер Езеро',
+    },
     annotations: [
       {
         id: 'regolith-berm',
@@ -511,6 +634,18 @@ export const SHELTER_CHAPTERS: ShelterChapter[] = [
     weatherMode: 'stars',
     waterVisible: false,
     humanScaleHeight: 0,
+    assemblySteps: [
+      'Центральный стержень',
+      'Жилые торы',
+      'Грузовые модули',
+      'Солнечные паруса',
+      'Стыковочный челнок',
+      'Маяки навигации',
+    ],
+    eraVoice: {
+      text: 'Наш дом больше не привязан ни к какой планете: под ногами — девять километров пустоты, а земля поворачивается к нам облаком, лунами и рассветом каждые сорок пять минут.',
+      source: 'Голос эпохи · Орбита 2150',
+    },
     annotations: [
       {
         id: 'counter-torus',
